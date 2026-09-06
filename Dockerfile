@@ -32,7 +32,7 @@ WORKDIR /var/www/html
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
 # Instalar dependencias de PHP
-RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs --no-scripts
+
 
 # Ejecutar scripts de artisan manualmente de forma segura
 RUN php artisan package:discover --ansi || true
@@ -44,5 +44,5 @@ RUN npm install && npm run build
 COPY render-start.sh /usr/local/bin/render-start.sh
 RUN chmod +x /usr/local/bin/render-start.sh
 
-# Indicar que el contenedor debe arrancar ejecutando este script
+RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs --no-scripts -vvv
 CMD ["/usr/local/bin/render-start.sh"]
