@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Villa con espectaculares vistas</title>
+  <desc id="desc">Monograma VV sobre fondo verde oliva</desc>
+  <rect width="64" height="64" rx="16" fill="#192522"/>
+  <path d="M13 18h8l5.5 19L32 18h7l-5.5 28h-8zM39 18h8l4 14 4-14h8l-8 28h-8z" fill="#d8cbb5"/>
+  <circle cx="49" cy="51" r="2" fill="#d8cbb5"/>
+</svg>
