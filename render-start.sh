@@ -1,13 +1,6 @@
 #!/bin/bash
 
-echo "=== PHP VERSION ==="
-php -v
-
-echo "=== LARAVEL VERSION ==="
-php artisan --version
-
-echo "=== CLEAR CONFIG ==="
-php artisan config:clear
+set -e
 
 echo "=== CACHE CONFIG ==="
 php artisan config:cache
