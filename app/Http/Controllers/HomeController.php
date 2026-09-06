@@ -14,13 +14,12 @@ class HomeController extends Controller
         $galleryImages = [];
 
         if (File::exists($imagesPath)) {
-            $files = File::files(storage_path('app/public/images'));
-foreach ($files as $file) {
-    $galleryImages[] = 'images/' . $file->getFilename();
-}
+            $files = File::files($imagesPath);
+            foreach ($files as $file) {
+                $galleryImages[] = 'images/' . $file->getFilename();
+            }
         }
 
-        // Convertimos a colección para que métodos como ->count() funcionen perfectamente en la vista
         $galleryImages = collect($galleryImages);
 
         return view('welcome', compact('galleryImages'));

@@ -174,7 +174,7 @@
                     <div class="slider-track" data-slider-track>
                         @forelse ($galleryImages as $image)
                             @php
-                                $imageUrl = Str::startsWith($image, ['http://', 'https://', 'storage/']) ? asset($image) : asset('storage/' . $image);
+                                $imageUrl = Str::startsWith($image, ['http://', 'https://']) ? $image : asset($image);
                             @endphp
                             <img src="{{ $imageUrl }}" alt="Villa con espectaculares vistas en Balcón de Telde" fetchpriority="high">
                         @empty
@@ -252,7 +252,7 @@
                 <div class="gallery-preview-grid">
                     @forelse ($galleryImages->take(6) as $index => $image)
                         @php
-                            $imageUrl = Str::startsWith($image, ['http://', 'https://', 'storage/']) ? asset($image) : asset('storage/' . $image);
+                            $imageUrl = Str::startsWith($image, ['http://', 'https://']) ? $image : asset($image);
                         @endphp
                         <figure>
                             <img src="{{ $imageUrl }}" alt="Villa con espectaculares vistas, fotografía {{ $index + 1 }}" loading="lazy">
