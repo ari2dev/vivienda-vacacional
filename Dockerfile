@@ -44,5 +44,7 @@ RUN npm install && npm run build
 COPY render-start.sh /usr/local/bin/render-start.sh
 RUN chmod +x /usr/local/bin/render-start.sh
 
-RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs --no-scripts -vvv
+# Instalar dependencias de PHP forzando descarga prefer-dist y reintentos
+RUN composer config --global process-timeout 2000 \
+    && composer install --no-dev --optimize-autoloader --ignore-platform-reqs --no-scripts --prefer-dist
 CMD ["/usr/local/bin/render-start.sh"]
