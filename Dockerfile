@@ -31,20 +31,18 @@ WORKDIR /var/www/html
 # Permisos esenciales para storage y bootstrap
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Instalar dependencias de PHP
+# 1. Instalar dependencias de PHP primero (con el orden correcto y prefer-dist)
+RUN composer config --global process-timeout 2000 \
+    && composer install --no-dev --optimize-autoloader --ignore-platform-reqs --no-scripts --prefer-dist
 
-
-# Ejecutar scripts de artisan manualmente de forma segura
+# 2. Ahora que ya existe la carpeta vendor, ejecutamos artisan de forma segura
 RUN php artisan package:discover --ansi || true
 
-# Compilar assets con Node
+# 3. Compilar assets con Node
 RUN npm install && npm run build
 
 # Copiar el script de inicio de Render
 COPY render-start.sh /usr/local/bin/render-start.sh
 RUN chmod +x /usr/local/bin/render-start.sh
 
-# Instalar dependencias de PHP forzando descarga prefer-dist y reintentos
-RUN composer config --global process-timeout 2000 \
-    && composer install --no-dev --optimize-autoloader --ignore-platform-reqs --no-scripts --prefer-dist
 CMD ["/usr/local/bin/render-start.sh"]
