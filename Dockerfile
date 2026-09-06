@@ -28,8 +28,9 @@ RUN a2enmod rewrite
 COPY . /var/www/html
 WORKDIR /var/www/html
 
-# Permisos esenciales para storage y bootstrap
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+# Dar permisos totales de escritura a storage y bootstrap/cache para el servidor web
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
 # Instalar dependencias desactivando scripts automáticos que fallen por la versión
 RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs --no-scripts
