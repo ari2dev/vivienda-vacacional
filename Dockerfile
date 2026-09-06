@@ -1,6 +1,6 @@
-FROM php:8.2-apache
+FROM php:8.5-apache
 
-# Instalar dependencias del sistema y extensiones necesarias
+# Dependencias del sistema
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -9,41 +9,62 @@ RUN apt-get update && apt-get install -y \
     libonig-dev \
     libxml2-dev \
     curl \
-    && docker-php-ext-install pdo pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
+    && docker-php-ext-install \
+    pdo \
+    pdo_mysql \
+    pdo_pgsql \
+    mbstring \
+    exif \
+    pcntl \
+    bcmath \
+    gd \
+    && rm -rf /var/lib/apt/lists/*
 
-# Instalar Node.js
+# Node.js 20
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y nodejs
+    && apt-get install -y nodejs \
+    && npm install -g npm@latest
 
-# Instalar Composer
+# Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 # Configurar Apache para Laravel
-ENV APACHE_DOCUMENT_ROOT /var/www/html/public
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
-RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/conf-available/*.conf
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
+    /etc/apache2/sites-available/*.conf
+
+RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' \
+    /etc/apache2/conf-available/*.conf
+
 RUN a2enmod rewrite
 
-# Copiar el proyecto completo al contenedor
+# Copiar proyecto
 COPY . /var/www/html
+
 WORKDIR /var/www/html
 
-# Dar permisos totales de escritura a storage y bootstrap/cache para el servidor web
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
-    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+# Instalar dependencias PHP
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --no-interaction
 
-# Instalar dependencias desactivando scripts automáticos que fallen por la versión
-RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs --no-scripts
+# Permisos Laravel
+RUN chown -R www-data:www-data \
+    /var/www/html/storage \
+    /var/www/html/bootstrap/cache
 
-# Ejecutar scripts de artisan manualmente de forma segura
-RUN php artisan package:discover --ansi || true
+RUN chmod -R 775 \
+    /var/www/html/storage \
+    /var/www/html/bootstrap/cache
 
-# Compilar assets con Node
-RUN npm install && npm run build
+# Instalar dependencias JS y compilar Vite
+RUN npm ci && npm run build
 
-# Copiar el script de inicio
+# Script de inicio
 COPY render-start.sh /usr/local/bin/render-start.sh
+
 RUN chmod +x /usr/local/bin/render-start.sh
 
-# Indicar que el contenedor debe arrancar ejecutando este script
 CMD ["/usr/local/bin/render-start.sh"]
