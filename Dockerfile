@@ -1,4 +1,4 @@
-FROM php:8.5-apache
+FROM php:8.2-apache
 
 # Instalar dependencias del sistema y extensiones necesarias
 RUN apt-get update && apt-get install -y \
@@ -40,6 +40,7 @@ RUN php artisan package:discover --ansi || true
 
 # Compilar assets con Node
 RUN npm install && npm run build
+
 # Copiar el script de inicio
 COPY render-start.sh /usr/local/bin/render-start.sh
 RUN chmod +x /usr/local/bin/render-start.sh
