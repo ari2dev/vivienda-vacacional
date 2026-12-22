@@ -248,8 +248,10 @@ renderGallery();
 /* ---------- Calendario y reserva ---------- */
 
 const calendar = $('[data-calendar]');
-const form = $('[data-request]');
-const { check_in: checkIn, check_out: checkOut } = form.elements;
+const request = $('[data-request]');
+const checkIn = $('#entrada');
+const checkOut = $('#salida');
+const guests = $('#huespedes');
 const summary = $('[data-summary]');
 const previousMonth = $('[data-prev]', calendar);
 const booked = new Set(JSON.parse(calendar.dataset.booked));
@@ -271,13 +273,26 @@ const canEnd = (key) => checkIn.value && !checkOut.value && key > checkIn.value 
 
 let shown = new Date(now.getFullYear(), now.getMonth(), 1);
 
+// WhatsApp y email se abren con las fechas ya escritas.
+const renderContact = (hasDates) => {
+    const people = guests.value === '1' ? '1 persona' : '2 personas';
+    const long = { day: 'numeric', month: 'long', year: 'numeric' };
+    const stay = hasDates ? ` del ${format(checkIn.value, long)} al ${format(checkOut.value, long)}` : '';
+    const text = encodeURIComponent(`Hola, me gustaría reservar La Cabaña${stay} para ${people}. ¿Está disponible?`);
+    const links = {
+        whatsapp: `https://wa.me/${request.dataset.whatsapp}?text=${text}`,
+        email: `mailto:${request.dataset.email}?subject=${encodeURIComponent('Reserva en La Cabaña')}&body=${text}`,
+    };
+    $$('[data-contact]', request).forEach((link) => { link.href = links[link.dataset.contact]; });
+};
+
 const renderSummary = () => {
     const [from, to] = [checkIn.value, checkOut.value];
     let problem = '';
     if (from && booked.has(from)) problem = 'Ese día de entrada ya está reservado.';
     else if (from && to && to <= from) problem = 'La salida tiene que ser posterior a la entrada.';
     else if (from && to && !isFree(from, to)) problem = 'Hay noches ya reservadas entre esas fechas.';
-    checkOut.setCustomValidity(problem);
+    renderContact(!problem && from && to);
 
     if (problem) summary.textContent = problem;
     else if (from && to) {
@@ -336,5 +351,5 @@ calendar.addEventListener('click', (event) => {
     if (shown < now) shown = new Date(now.getFullYear(), now.getMonth(), 1);
     renderCalendar();
 }));
-form.addEventListener('submit', () => { $('[type=submit]', form).disabled = true; });
+guests.addEventListener('change', renderSummary);
 renderCalendar();

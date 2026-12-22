@@ -1,10 +1,14 @@
+@php
+    $email = config('cabana.contacto.email');
+    $whatsapp = preg_replace('/\D/', '', (string) config('cabana.contacto.whatsapp'));
+@endphp
 <!DOCTYPE html>
 <html lang="es">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>La Cabaña | Vivienda vacacional en el Balcón de Telde, Gran Canaria</title>
-        <meta name="description" content="Cabaña privada para dos personas con jacuzzi exterior, jardín, barbacoa y ventanas al mar en el Balcón de Telde, Gran Canaria. Mira el recorrido en vídeo y solicita tus fechas.">
+        <meta name="description" content="Cabaña privada para dos personas con jacuzzi exterior, jardín, barbacoa y ventanas al mar en el Balcón de Telde, Gran Canaria. Mira el recorrido en vídeo y escríbenos con tus fechas.">
         <meta name="theme-color" content="#2b1519">
         <meta property="og:title" content="La Cabaña, Balcón de Telde">
         <meta property="og:description" content="Jacuzzi exterior, jardín, barbacoa y ventanas al mar en Gran Canaria.">
@@ -195,40 +199,38 @@
             <section class="booking" id="reserva">
                 <div class="wrap">
                     <h2>Elige tus noches</h2>
-                    @if (session('status'))
-                        <p class="notice" role="status">{{ session('status') }}</p>
-                    @endif
-                    @if ($errors->any())
-                        <p class="notice notice-error" role="alert">{{ $errors->first() }}</p>
+                    @if ($bookedNights === null)
+                        <p class="notice" role="status">Ahora mismo no podemos mostrar los días ocupados. Escríbenos y te decimos si tus fechas están libres.</p>
                     @endif
                     <div class="booking-grid">
-                        <div class="calendar" data-calendar data-booked='@json($bookedDates)'>
+                        <div class="calendar" data-calendar data-booked='@json($bookedNights ?? [])'>
                             <div class="cal-nav">
                                 <button type="button" data-prev aria-label="Mes anterior">←</button>
                                 <button type="button" data-next aria-label="Mes siguiente">→</button>
                             </div>
                             <div class="months" data-months></div>
-                            <p class="cal-key"><i></i> Tachado: ya reservado</p>
+                            @if ($bookedNights !== null)
+                                <p class="cal-key">Tachado: ya reservado</p>
+                            @endif
                         </div>
-                        <form method="POST" action="{{ route('reservation.request') }}" class="request" data-request>
-                            @csrf
+                        <div class="request" data-request data-email="{{ $email }}" data-whatsapp="{{ $whatsapp }}">
                             <p class="summary" data-summary aria-live="polite">Toca el día de llegada en el calendario.</p>
                             <div class="two">
-                                <label>Entrada <input name="check_in" type="date" min="{{ today()->toDateString() }}" value="{{ old('check_in') }}" required></label>
-                                <label>Salida <input name="check_out" type="date" min="{{ today()->addDay()->toDateString() }}" value="{{ old('check_out') }}" required></label>
+                                <label>Entrada <input id="entrada" type="date" min="{{ today()->toDateString() }}"></label>
+                                <label>Salida <input id="salida" type="date" min="{{ today()->addDay()->toDateString() }}"></label>
                             </div>
-                            <div class="two">
-                                <label>Nombre <input name="guest_name" type="text" autocomplete="name" maxlength="120" value="{{ old('guest_name') }}" required></label>
-                                <label>Huéspedes <select name="guests_count" required>
-                                    <option value="2" @selected(old('guests_count', 2) == 2)>2 personas</option>
-                                    <option value="1" @selected(old('guests_count') == 1)>1 persona</option>
-                                </select></label>
-                            </div>
-                            <label>Email <input name="guest_email" type="email" autocomplete="email" maxlength="180" value="{{ old('guest_email') }}" required></label>
-                            <label>Mensaje (opcional) <textarea name="notes" rows="3" maxlength="900">{{ old('notes') }}</textarea></label>
-                            <button class="btn" type="submit">Solicitar reserva</button>
-                            <small>Es una solicitud sin pago. Te responderemos por email.</small>
-                        </form>
+                            <label>Huéspedes
+                                <select id="huespedes">
+                                    <option value="2">2 personas</option>
+                                    <option value="1">1 persona</option>
+                                </select>
+                            </label>
+                            @if ($whatsapp)
+                                <a class="btn" data-contact="whatsapp" href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+                            @endif
+                            <a @class(['btn', 'btn-light' => $whatsapp]) data-contact="email" href="mailto:{{ $email }}">Escribir por email</a>
+                            <small>Se abre un mensaje con tus fechas ya escritas. Solo tienes que enviarlo.</small>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -237,8 +239,8 @@
         <footer>
             <div class="wrap">
                 <a class="brand" href="#inicio">La Cabaña</a>
-                <p>Balcón de Telde, Gran Canaria<br><a href="mailto:ariadnayselena23@gmail.com">ariadnayselena23@gmail.com</a></p>
-                <p>© {{ now()->year }} La Cabaña<br><a href="{{ route('login') }}">Acceso administración</a></p>
+                <p>Balcón de Telde, Gran Canaria<br><a href="mailto:{{ $email }}">{{ $email }}</a></p>
+                <p>© {{ now()->year }} La Cabaña</p>
             </div>
         </footer>
 

@@ -38,6 +38,8 @@ h2 { font-size: clamp(2.1rem, 4.6vw, 3.8rem); letter-spacing: -.015em; }
 .btn-small { min-height: 44px; padding: 8px 20px; }
 .btn-ghost { background: rgb(43 21 25 / .6); color: #fff; }
 .btn-ghost:hover { background: var(--plum); }
+.btn-light { background: #fff; }
+.btn-light:hover { background: var(--aqua); }
 .btn-dark { background: var(--plum); color: #fff; }
 .btn-dark:hover { background: var(--plum-2); }
 
@@ -186,12 +188,11 @@ html:not(.js) .more, html:not(.js) .filters { display: none; }
 .cal-key { margin-top: 18px; font-size: .95rem; color: var(--soft); }
 .request { background: var(--plum); color: #fff; display: grid; gap: 16px; align-content: start; }
 .request label { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
-.request input, .request select, .request textarea { width: 100%; min-height: 50px; padding: 11px 13px; border: 1.5px solid transparent; border-radius: 10px; background: #fff; color: var(--ink); font-size: 1rem; font-weight: 400; resize: vertical; }
+.request input, .request select { width: 100%; min-height: 50px; padding: 11px 13px; border: 1.5px solid transparent; border-radius: 10px; background: #fff; color: var(--ink); font-size: 1rem; font-weight: 400; }
 .request :focus-visible { outline-color: var(--mustard); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .summary { font: 400 1.45rem/1.2 var(--display); min-height: 2.4em; }
 .notice { margin-top: 24px; padding: 18px 22px; border-radius: 14px; background: #fff; font-weight: 600; }
-.notice-error { background: #8c1d18; color: #fff; }
 
 footer { background: var(--plum); color: #fff; padding-block: 54px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 24px 64px; align-items: end; }

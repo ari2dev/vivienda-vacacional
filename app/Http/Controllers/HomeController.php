@@ -2,13 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CalendarBlock;
-use App\Models\Reservation;
 use App\Services\BookingCalendar;
-use Carbon\CarbonPeriod;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -18,40 +14,9 @@ class HomeController extends Controller
     public function index(): View
     {
         return view('welcome', [
-            'bookedDates' => $this->bookedDates(),
+            'bookedNights' => $this->bookingCalendar->bookedNights(),
             'galleryPhotos' => $this->galleryPhotos(),
         ]);
-    }
-
-    /**
-     * Noches ocupadas a partir de hoy. El día de salida queda libre.
-     *
-     * @return Collection<int, string>
-     */
-    private function bookedDates(): Collection
-    {
-        if (! Schema::hasTable('reservations') || ! Schema::hasTable('calendar_blocks')) {
-            return collect();
-        }
-
-        $this->bookingCalendar->syncIfOlderThan(900);
-
-        $reservations = Reservation::query()
-            ->whereNotNull('check_in')
-            ->whereDate('check_out', '>', today())
-            ->get()
-            ->map(fn (Reservation $reservation) => [$reservation->check_in, $reservation->check_out]);
-
-        $blocks = CalendarBlock::query()
-            ->whereDate('ends_on', '>', today())
-            ->get()
-            ->map(fn (CalendarBlock $block) => [$block->starts_on, $block->ends_on]);
-
-        return $reservations->concat($blocks)
-            ->flatMap(fn (array $stay) => collect(CarbonPeriod::create($stay[0], $stay[1]->copy()->subDay()))
-                ->map(fn ($date) => $date->format('Y-m-d')))
-            ->unique()
-            ->values();
     }
 
     /**

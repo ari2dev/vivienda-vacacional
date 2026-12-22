@@ -12,6 +12,12 @@
 
 return [
 
+    /* WhatsApp con prefijo de país, por ejemplo '+34 600 000 000'. Sin número no se muestra el botón. */
+    'contacto' => [
+        'whatsapp' => '+34 667 022 698',
+        'email' => 'ariadnayselena23@gmail.com',
+    ],
+
     /* Mientras "foto" sea null se muestra un dibujo. Al tener la foto: 'foto' => 'nombre.jpg'. */
     'novedades' => [
         ['titulo' => 'Barbacoa', 'texto' => 'Lista para encender las brasas con la costa delante.', 'dibujo' => 'barbacoa', 'foto' => null],

@@ -2,8 +2,6 @@
 
 return [
 
-    'admin_address' => env('ADMIN_EMAIL', 'ariadnayselena23@gmail.com'),
-
     /*
     |--------------------------------------------------------------------------
     | Default Mailer
