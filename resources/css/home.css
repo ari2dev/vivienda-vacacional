@@ -49,6 +49,7 @@ h2 { font-size: clamp(2.1rem, 4.6vw, 3.8rem); letter-spacing: -.015em; }
 .brand { font-size: 1.45rem; text-decoration: none; margin-right: auto; }
 .menu { display: flex; gap: 26px; }
 .menu a { text-decoration: none; font-weight: 500; padding: 10px 0; white-space: nowrap; }
+.menu svg { display: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .menu a:hover { text-decoration: underline; text-decoration-color: var(--mustard); text-decoration-thickness: 2px; }
 
 /* Portada: la ventana.
@@ -193,16 +194,18 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 24px 64px; align-items: end;
 footer .brand { font-size: 2.6rem; }
 
 @media (max-width: 1080px) {
-    /* Pestañas deslizables bajo la marca, visibles al salir de la portada. */
-    html { scroll-padding-top: 104px; }
-    .top { flex-wrap: wrap; gap: 0 16px; padding-block: 8px; }
-    .menu { position: relative; order: 3; flex: 0 0 calc(100% + var(--gutter) * 2); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); gap: 4px; overflow-x: auto; scrollbar-width: none; height: 0; visibility: hidden; }
-    .menu::-webkit-scrollbar { display: none; }
-    .top.solid .menu { height: 46px; visibility: visible; margin-bottom: -4px; }
-    .menu a { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0 14px; font-weight: 600; color: #d3bfc2; border-bottom: 3px solid transparent; }
+    /* Barra inferior fija: todas las secciones a la vista y al alcance del pulgar. */
+    :root { --tabs: calc(64px + env(safe-area-inset-bottom)); }
+    html { scroll-padding-top: 60px; }
+    .top { padding-block: 8px; }
+    .menu { position: fixed; inset: auto 0 0; justify-content: center; gap: 0; height: var(--tabs); padding: 0 6px env(safe-area-inset-bottom); background: var(--plum); box-shadow: 0 -1px 0 rgb(255 255 255 / .14); }
+    .menu a { flex: 1 1 0; max-width: 130px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 0; font-size: .75rem; line-height: 1.2; font-weight: 600; color: #d3bfc2; -webkit-tap-highlight-color: transparent; }
     .menu a:hover { text-decoration: none; }
-    .menu a[aria-current] { color: #fff; border-color: var(--mustard); }
+    .menu svg { display: block; box-sizing: content-box; width: 22px; height: 22px; padding: 3px 14px; border-radius: 99px; transition: background .2s, color .2s; }
+    .menu a[aria-current] { color: #fff; }
+    .menu a[aria-current] svg { background: var(--mustard); color: var(--ink); }
     .menu a:focus-visible { outline-offset: -3px; }
+    footer { padding-bottom: calc(var(--tabs) + 28px); }
     .months { grid-template-columns: 1fr; }
     .month + .month { display: none; }
     .booking-grid { grid-template-columns: 1fr 1fr; }
@@ -217,7 +220,7 @@ footer .brand { font-size: 2.6rem; }
     .head, .around-grid, .booking-grid { grid-template-columns: minmax(0, 1fr); }
     .head { gap: 12px; }
 
-    .window-title { bottom: 84px; }
+    .window-title { bottom: calc(var(--tabs) + 24px); }
     .window-title h1 { font-size: 20.5vw; }
     .window-title p { margin-top: 18px; }
     .window-title .row { margin-top: 22px; }
@@ -238,7 +241,7 @@ footer .brand { font-size: 2.6rem; }
     .tour-copy { display: contents; }
     .tour-copy > p { margin-top: 12px; }
     .screen { order: 1; width: auto; margin: 24px calc(var(--gutter) * -1) 0; }
-    .screen video { width: 100%; height: min(177.78vw, 100svh - 158px); aspect-ratio: auto; border-radius: 24px 24px 0 0; }
+    .screen video { width: 100%; height: min(177.78vw, 100svh - 114px - var(--tabs)); aspect-ratio: auto; border-radius: 24px 24px 0 0; }
     .bars { position: absolute; inset: 14px 18px auto; display: flex; gap: 4px; pointer-events: none; }
     .bars i { --fill: 0; flex: 1; height: 3px; border-radius: 3px; background: linear-gradient(#fff, #fff) 0 / calc(var(--fill) * 100%) 100% no-repeat rgb(255 255 255 / .4); }
     .step { display: block; position: absolute; top: 84px; bottom: 0; width: 50%; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
@@ -255,7 +258,7 @@ footer .brand { font-size: 2.6rem; }
     .chapters button[aria-current=true] { padding-left: 12px; }
 
     /* Un día aquí: la foto ocupa la escena y el sol queda siempre a mano. */
-    .day { padding-block: 28px 20px; }
+    .day { padding-block: 24px calc(var(--tabs) + 14px); }
     .sea { inset: 72% 0 0; }
     .stars { display: none; }
     .sun { left: 78%; width: 104px; }
@@ -266,7 +269,7 @@ footer .brand { font-size: 2.6rem; }
     .moments time { font-size: 4.9rem; }
     .moments h3 { margin-top: 0; font-size: 1.7rem; }
     .moments p { margin-top: 8px; font-size: 1rem; min-height: 4.7em; }
-    .moments img { grid-column: 1; grid-row: auto; margin-top: 14px; aspect-ratio: auto; height: 36svh; max-height: none; border-radius: 180px 180px 24px 24px; }
+    .moments img { grid-column: 1; grid-row: auto; margin-top: 14px; aspect-ratio: auto; height: 32svh; max-height: none; border-radius: 180px 180px 24px 24px; }
     .dial { margin: 14px 0 0; padding: 14px 20px 6px; border-radius: 24px; }
 
     .gallery { padding-block: 56px; }
@@ -295,7 +298,7 @@ footer .brand { font-size: 2.6rem; }
     .request { padding: 22px 20px 24px; border-radius: 0 0 24px 24px; }
     .js .request .two { display: none; }
     .summary { min-height: 0; }
-    footer { padding-block: 40px 84px; }
+    footer { padding-block: 40px calc(var(--tabs) + 28px); }
     footer .wrap { display: grid; gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {

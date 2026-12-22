@@ -1,0 +1,12 @@
+{
+    "$schema": "https://unpkg.com/wrangler/config-schema.json",
+    "name": "la-cabana",
+    "main": "web/cloudflare.mjs",
+    "compatibility_date": "2026-10-01",
+    "keep_vars": true,
+    "assets": {
+        "directory": "web/sitio",
+        "binding": "ASSETS",
+        "run_worker_first": ["/api/*", "/images/web/recorrido.mp4"]
+    }
+}

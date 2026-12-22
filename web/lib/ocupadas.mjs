@@ -2,9 +2,9 @@ import { bookedNights } from './calendario.mjs';
 
 // Solo lee los días ocupados de Booking. El alojamiento guarda la respuesta
 // 15 minutos para no consultar Booking en cada visita.
-export async function ocupadas() {
+export async function ocupadas(enlace = process.env.BOOKING_ICAL_URL, opciones = {}) {
     try {
-        const response = await fetch(process.env.BOOKING_ICAL_URL.trim(), { signal: AbortSignal.timeout(8000) });
+        const response = await fetch(enlace.trim(), { ...opciones, signal: AbortSignal.timeout(8000) });
         if (!response.ok) throw new Error(`Booking ha respondido ${response.status}.`);
         const noches = bookedNights(await response.text(), new Date().toISOString().slice(0, 10));
 

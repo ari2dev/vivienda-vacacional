@@ -27,11 +27,11 @@
         <header class="top" data-top>
             <a class="brand" href="#inicio">La Cabaña</a>
             <nav id="menu" class="menu" aria-label="Principal">
-                <a href="#novedades">Novedades</a>
-                <a href="#recorrido">Recorrido</a>
-                <a href="#un-dia">Un día aquí</a>
-                <a href="#galeria">Galería</a>
-                <a href="#entorno">Entorno</a>
+                <a href="#novedades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z"/></svg><span>Novedades</span></a>
+                <a href="#recorrido"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span>Recorrido</span></a>
+                <a href="#un-dia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><span>Un día aquí</span></a>
+                <a href="#galeria"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.3"/></svg><span>Galería</span></a>
+                <a href="#entorno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg><span>Entorno</span></a>
             </nav>
             <a class="btn btn-small" href="#reserva">Reservar</a>
         </header>
@@ -206,7 +206,7 @@
                             </div>
                             <div class="months" data-months></div>
                             <p class="cal-key">Estancia mínima: {{ config('cabana.noches_minimas') }} noches.</p>
-                            <p class="cal-key" data-key-note hidden>Tachado: ya reservado</p>
+                            <p class="cal-key" data-key-note hidden>Tachado: no disponible</p>
                         </div>
                         <div class="request" data-request data-email="{{ $email }}" data-whatsapp="{{ $whatsapp }}">
                             <p class="summary" data-summary aria-live="polite">Toca el día de llegada en el calendario.</p>

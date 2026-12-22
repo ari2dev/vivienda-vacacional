@@ -21,7 +21,6 @@ const sectionObserver = new IntersectionObserver((entries) => entries.forEach(({
     tabs.forEach((tab) => {
         const active = tab.hash === `#${target.id}`;
         tab.toggleAttribute('aria-current', active);
-        if (active) centerInRow(menu, tab);
     });
 }), { rootMargin: '-45% 0px -50%' });
 $$('main > section[id]').forEach((section) => sectionObserver.observe(section));
@@ -32,7 +31,7 @@ const outside = $('.outside', windowSection);
 const renderWindow = () => {
     const progress = clamp(scrollY / windowSection.offsetHeight);
     outside.style.transform = reducedMotion ? 'none' : `translateY(${progress * 18}%)`;
-    top.classList.toggle('solid', scrollY > windowSection.offsetHeight - 130);
+    top.classList.toggle('solid', scrollY > windowSection.offsetHeight - 80);
 };
 
 let frame = 0;
@@ -319,7 +318,7 @@ const renderContact = (hasDates) => {
 const renderSummary = () => {
     const [from, to] = [checkIn.value, checkOut.value];
     let problem = '';
-    if (from && booked.has(from)) problem = 'Ese día de entrada ya está reservado.';
+    if (from && booked.has(from)) problem = 'Ese día de entrada no está disponible.';
     else if (from && to && to <= from) problem = 'La salida tiene que ser posterior a la entrada.';
     else if (from && to && nightsBetween(from, to) < minNights) problem = `La estancia mínima es de ${minNights} noches.`;
     else if (from && to && !isFree(from, to)) problem = 'Hay noches ya reservadas entre esas fechas.';
@@ -347,7 +346,7 @@ const renderCalendar = () => {
                 key === checkOut.value && 'end',
                 checkOut.value && key > checkIn.value && key < checkOut.value && 'between',
             ].filter(Boolean).join(' ');
-            const label = format(key, { day: 'numeric', month: 'long' }) + (booked.has(key) ? ', reservado' : '');
+            const label = format(key, { day: 'numeric', month: 'long' }) + (booked.has(key) ? ', no disponible' : '');
             return `<button type="button" data-key="${key}" class="${classes}" aria-label="${label}" aria-pressed="${/start|end/.test(classes)}" ${canStart(key) || canEnd(key) || (choosingEnd() && key === checkIn.value) ? '' : 'disabled'}>${index + 1}</button>`;
         }).join('');
         const name = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(first);
