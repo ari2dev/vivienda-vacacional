@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,5 +28,20 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_registration_is_closed_once_an_account_exists(): void
+    {
+        User::factory()->create();
+
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', [
+            'name' => 'Intruso',
+            'email' => 'intruso@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertNotFound();
+
+        $this->assertDatabaseCount('users', 1);
     }
 }

@@ -23,6 +23,37 @@
                 </div>
             @endif
 
+            <!-- Sincronización con Booking -->
+            <section class="bg-white p-6 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h3 class="font-serif text-2xl">Calendario de Booking</h3>
+                        <p class="mt-1 text-sm text-gray-600">
+                            @if (! $booking['configured'])
+                                Falta conectar: añade el enlace iCal de Booking en la variable BOOKING_ICAL_URL.
+                            @elseif ($booking['failed'])
+                                La última lectura ha fallado. {{ $booking['syncedAt'] ? 'Se usan las fechas del '.$booking['syncedAt']->timezone('Atlantic/Canary')->format('d/m/Y H:i').'.' : 'Revisa el enlace iCal.' }}
+                            @elseif ($booking['syncedAt'])
+                                Conectado. Última lectura: {{ $booking['syncedAt']->timezone('Atlantic/Canary')->format('d/m/Y H:i') }}.
+                            @else
+                                Enlace configurado, pendiente de la primera lectura.
+                            @endif
+                        </p>
+                    </div>
+                    @if ($booking['configured'])
+                        <form method="POST" action="{{ route('admin.booking.sync') }}">
+                            @csrf
+                            <button class="bg-[#192522] px-4 py-3 text-xs uppercase tracking-wider text-white">Sincronizar ahora</button>
+                        </form>
+                    @endif
+                </div>
+                <p class="mt-5 text-sm">Pega este enlace en Booking para que cierre las fechas de tus reservas confirmadas:</p>
+                <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <code class="min-w-0 flex-1 break-all rounded bg-[#f4f1ea] p-3 text-sm">{{ $feedUrl }}</code>
+                    <button type="button" class="bg-[#dfe6dc] px-4 py-3 text-xs uppercase tracking-wider text-[#192522]" data-copy-link="{{ $feedUrl }}">Copiar enlace</button>
+                </div>
+            </section>
+
             <!-- Formulario de Nueva Reserva -->
             <section class="bg-white p-6 shadow-sm">
                 <h3 class="mb-5 font-serif text-2xl">Nueva reserva</h3>
@@ -35,7 +66,7 @@
                         <option value="booking">Booking</option>
                         <option value="airbnb">Airbnb</option>
                     </select>
-                    <input name="guests_count" type="number" min="1" max="8" value="2" class="border-gray-300">
+                    <input name="guests_count" type="number" min="1" max="2" value="2" class="border-gray-300">
                     <label class="text-xs uppercase tracking-wider">Entrada
                         <input name="check_in" type="date" required class="mt-1 block w-full border-gray-300">
                     </label>
@@ -65,7 +96,23 @@
                                 {{ optional($reservation->check_in)->format('d.m.Y') }} → {{ optional($reservation->check_out)->format('d.m.Y') }}
                             </div>
                             <div>
-                                <span class="inline-block bg-[#dfe6dc] px-2 py-1 text-xs uppercase">Confirmada</span>
+                                @if ($reservation->confirmed_at)
+                                    <span class="inline-block bg-[#dfe6dc] px-2 py-1 text-xs uppercase">Confirmada</span>
+                                @else
+                                    <span class="inline-block bg-amber-200 px-2 py-1 text-xs uppercase">Pendiente</span>
+                                    <div class="mt-2 flex flex-wrap gap-2">
+                                        <form method="POST" action="{{ route('admin.reservations.confirm', $reservation) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="bg-[#192522] px-3 py-2 text-xs text-white">Confirmar</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.reservations.reject', $reservation) }}" onsubmit="return confirm('¿Rechazar y borrar esta solicitud?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="border border-gray-400 px-3 py-2 text-xs">Rechazar</button>
+                                        </form>
+                                    </div>
+                                @endif
                             </div>
                             <div class="break-all text-xs">
                                 <span class="mb-1 block font-semibold uppercase tracking-wider text-gray-500">Enlace para subir el DNI</span>

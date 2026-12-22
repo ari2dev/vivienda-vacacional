@@ -12,4 +12,5 @@ services:
         value: production
       - key: APP_DEBUG
         value: false
-
+      - key: BOOKING_ICAL_URL
+        sync: false
