@@ -58,7 +58,7 @@
             <section class="news" id="novedades">
                 <div class="wrap head">
                     <h2>Novedades en La Cabaña</h2>
-                    <p>Tres mejoras para que tu escapada sea más fácil. Las fotos llegarán muy pronto.</p>
+                    <p>Tres mejoras para que tu escapada sea más fácil.</p>
                 </div>
                 <div class="panels" data-panels>
                     @foreach (config('cabana.novedades') as $item)
@@ -91,7 +91,7 @@
                     <div class="screen">
                         <video data-tour playsinline muted loop controls preload="none"
                             poster="{{ asset('images/web/recorrido-poster.webp') }}"
-                            src="{{ asset('images/web/recorrido.mp4') }}"
+                            src="{{ asset('images/web/recorrido.mp4') }}#t=0.5"
                             aria-label="Recorrido en vídeo por La Cabaña"></video>
                         <div class="bars" data-bars aria-hidden="true"></div>
                         <button class="step step-prev" type="button" data-step="-1" aria-label="Estancia anterior"></button>
@@ -234,7 +234,7 @@
         <footer>
             <div class="wrap">
                 <a class="brand" href="#inicio">La Cabaña</a>
-                <p>Balcón de Telde, Gran Canaria<br><a href="mailto:{{ $email }}">{{ $email }}</a></p>
+                <p>Balcón de Telde, Gran Canaria<br>@if ($whatsapp)<a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">WhatsApp {{ config('cabana.contacto.whatsapp') }}</a><br>@endif<a href="mailto:{{ $email }}">{{ $email }}</a></p>
                 <p>© La Cabaña</p>
             </div>
         </footer>

@@ -1,6 +1,6 @@
 {
     "$schema": "https://unpkg.com/wrangler/config-schema.json",
-    "name": "la-cabana",
+    "name": "villagalvan",
     "main": "web/cloudflare.mjs",
     "compatibility_date": "2026-10-01",
     "keep_vars": true,

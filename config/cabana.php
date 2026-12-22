@@ -13,7 +13,7 @@
 return [
 
     /* Dirección publicada, por ejemplo 'https://la-cabana.netlify.app'. Hace que se vea la foto al compartir el enlace. */
-    'direccion' => null,
+    'direccion' => 'https://villagalvan.ariadnagalvan463.workers.dev',
 
     /* WhatsApp con prefijo de país, por ejemplo '+34 600 000 000'. Sin número no se muestra el botón. */
     'contacto' => [
@@ -60,12 +60,11 @@ return [
         'IMG_2976.jpg' => ['Interior', 'Cama con manta mostaza bajo las vigas'],
         'IMG_2970.jpg' => ['Baño', 'Lavabo sobre madera y espejo redondo'],
         'IMG_2990.jpg' => ['Exterior', 'Barbacoa de ladrillo con vistas'],
-        'IMG_2897.jpg' => ['Vistas', 'Ventanal abierto al paisaje'],
+        'IMG_2962.jpg' => ['Interior', 'La cama frente a la ventana'],
         'IMG_2888.jpg' => ['Interior', 'Cocina y dormitorio en un mismo espacio'],
         'IMG_2988.jpg' => ['Vistas', 'El horizonte desde el jacuzzi'],
         'IMG_2862.jpg' => ['Exterior', 'Terraza junto al jardín'],
         'IMG_2868.jpg' => ['Cocina', 'Fregadero, placa y campana'],
-        'IMG_2962.jpg' => ['Interior', 'La cama frente a la ventana'],
         'IMG_2955.jpg' => ['Vistas', 'La terraza vista desde dentro'],
         'IMG_2995.jpg' => ['Exterior', 'Jardín con dos tumbonas'],
         'IMG_2974.jpg' => ['Baño', 'Ducha con mampara'],
@@ -85,6 +84,7 @@ return [
         'IMG_2980.jpg' => ['Interior', 'La cabaña de un vistazo'],
         'IMG_2863.jpg' => ['Exterior', 'La entrada de La Cabaña'],
         'IMG_2935.jpg' => ['Exterior', 'Tumbonas sobre el césped'],
+        'IMG_2897.jpg' => ['Vistas', 'Ventanal abierto al paisaje'],
     ],
 
     'lugares' => [

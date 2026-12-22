@@ -1,6 +1,6 @@
 {
   "resources/css/home.css": {
-    "file": "assets/home-BA7t5Pwo.css",
+    "file": "assets/home-Bpvg1h5d.css",
     "name": "home",
     "names": [
       "home.css"
@@ -9,7 +9,7 @@
     "isEntry": true
   },
   "resources/js/home.js": {
-    "file": "assets/home-nDOvkY8n.js",
+    "file": "assets/home-BsPnxGPs.js",
     "name": "home",
     "src": "resources/js/home.js",
     "isEntry": true
