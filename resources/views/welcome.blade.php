@@ -13,7 +13,7 @@
         <meta property="og:title" content="La Cabaña, Balcón de Telde">
         <meta property="og:description" content="Jacuzzi exterior, jardín, barbacoa y ventanas al mar en Gran Canaria.">
         <meta property="og:type" content="website">
-        <meta property="og:image" content="{{ asset('images/web/compartir.jpg') }}">
+        <meta property="og:image" content="{{ rtrim((string) config('cabana.direccion'), '/') }}/images/web/compartir.jpg">
         <link rel="icon" type="image/svg+xml" href="{{ asset('villa-mark.svg') }}">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -199,25 +199,21 @@
             <section class="booking" id="reserva">
                 <div class="wrap">
                     <h2>Elige tus noches</h2>
-                    @if ($bookedNights === null)
-                        <p class="notice" role="status">Ahora mismo no podemos mostrar los días ocupados. Escríbenos y te decimos si tus fechas están libres.</p>
-                    @endif
+                    <p class="notice" role="status" data-availability>Ahora mismo no podemos mostrar los días ocupados. Escríbenos y te decimos si tus fechas están libres.</p>
                     <div class="booking-grid">
-                        <div class="calendar" data-calendar data-booked='@json($bookedNights ?? [])'>
+                        <div class="calendar" data-calendar>
                             <div class="cal-nav">
                                 <button type="button" data-prev aria-label="Mes anterior">←</button>
                                 <button type="button" data-next aria-label="Mes siguiente">→</button>
                             </div>
                             <div class="months" data-months></div>
-                            @if ($bookedNights !== null)
-                                <p class="cal-key">Tachado: ya reservado</p>
-                            @endif
+                            <p class="cal-key" data-key-note hidden>Tachado: ya reservado</p>
                         </div>
                         <div class="request" data-request data-email="{{ $email }}" data-whatsapp="{{ $whatsapp }}">
                             <p class="summary" data-summary aria-live="polite">Toca el día de llegada en el calendario.</p>
                             <div class="two">
-                                <label>Entrada <input id="entrada" type="date" min="{{ today()->toDateString() }}"></label>
-                                <label>Salida <input id="salida" type="date" min="{{ today()->addDay()->toDateString() }}"></label>
+                                <label>Entrada <input id="entrada" type="date"></label>
+                                <label>Salida <input id="salida" type="date"></label>
                             </div>
                             <label>Huéspedes
                                 <select id="huespedes">
@@ -226,10 +222,10 @@
                                 </select>
                             </label>
                             @if ($whatsapp)
-                                <a class="btn" data-contact="whatsapp" href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+                                <a class="btn" data-contact="whatsapp" href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">Solicitar por WhatsApp</a>
                             @endif
-                            <a @class(['btn', 'btn-light' => $whatsapp]) data-contact="email" href="mailto:{{ $email }}">Escribir por email</a>
-                            <small>Se abre un mensaje con tus fechas ya escritas. Solo tienes que enviarlo.</small>
+                            <a @class(['btn', 'btn-light' => $whatsapp]) data-contact="email" href="mailto:{{ $email }}">Solicitar por email</a>
+                            <small>Se abre un mensaje con tus fechas ya escritas. Es una solicitud: la reserva no queda hecha hasta que te la confirmemos.</small>
                         </div>
                     </div>
                 </div>
@@ -240,7 +236,7 @@
             <div class="wrap">
                 <a class="brand" href="#inicio">La Cabaña</a>
                 <p>Balcón de Telde, Gran Canaria<br><a href="mailto:{{ $email }}">{{ $email }}</a></p>
-                <p>© {{ now()->year }} La Cabaña</p>
+                <p>© La Cabaña</p>
             </div>
         </footer>
 

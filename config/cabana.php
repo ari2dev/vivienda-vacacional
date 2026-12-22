@@ -12,6 +12,9 @@
 
 return [
 
+    /* Dirección publicada, por ejemplo 'https://la-cabana.netlify.app'. Hace que se vea la foto al compartir el enlace. */
+    'direccion' => null,
+
     /* WhatsApp con prefijo de país, por ejemplo '+34 600 000 000'. Sin número no se muestra el botón. */
     'contacto' => [
         'whatsapp' => '+34 667 022 698',

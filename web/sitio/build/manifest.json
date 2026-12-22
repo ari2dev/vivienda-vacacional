@@ -1,0 +1,17 @@
+{
+  "resources/css/home.css": {
+    "file": "assets/home-CwsCu5n9.css",
+    "name": "home",
+    "names": [
+      "home.css"
+    ],
+    "src": "resources/css/home.css",
+    "isEntry": true
+  },
+  "resources/js/home.js": {
+    "file": "assets/home-BIDY_5mX.js",
+    "name": "home",
+    "src": "resources/js/home.js",
+    "isEntry": true
+  }
+}

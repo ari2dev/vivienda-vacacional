@@ -3,8 +3,10 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "dev": "vite",
         "build": "vite build",
-        "dev": "vite"
+        "generar": "vite build && php artisan web:exportar",
+        "test": "node --test web/lib/calendario.test.mjs"
     },
     "devDependencies": {
         "concurrently": "^10.0.3",

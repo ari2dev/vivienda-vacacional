@@ -1,0 +1,5 @@
+# La carpeta web/ ya contiene la página generada: Netlify solo la publica.
+[build]
+  base = "web"
+  publish = "sitio"
+  command = "echo 'La web ya esta generada'"

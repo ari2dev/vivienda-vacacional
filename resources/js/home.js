@@ -254,7 +254,7 @@ const checkOut = $('#salida');
 const guests = $('#huespedes');
 const summary = $('[data-summary]');
 const previousMonth = $('[data-prev]', calendar);
-const booked = new Set(JSON.parse(calendar.dataset.booked));
+let booked = new Set();
 
 const pad = (number) => String(number).padStart(2, '0');
 const keyOf = (year, month, date) => `${year}-${pad(month + 1)}-${pad(date)}`;
@@ -271,6 +271,9 @@ const isFree = (from, to) => {
 const canStart = (key) => key >= today && !booked.has(key);
 const canEnd = (key) => checkIn.value && !checkOut.value && key > checkIn.value && isFree(checkIn.value, key);
 
+checkIn.min = today;
+checkOut.min = nextDay(today);
+
 let shown = new Date(now.getFullYear(), now.getMonth(), 1);
 
 // WhatsApp y email se abren con las fechas ya escritas.
@@ -278,7 +281,7 @@ const renderContact = (hasDates) => {
     const people = guests.value === '1' ? '1 persona' : '2 personas';
     const long = { day: 'numeric', month: 'long', year: 'numeric' };
     const stay = hasDates ? ` del ${format(checkIn.value, long)} al ${format(checkOut.value, long)}` : '';
-    const text = encodeURIComponent(`Hola, me gustaría reservar La Cabaña${stay} para ${people}. ¿Está disponible?`);
+    const text = encodeURIComponent(`Hola, me gustaría solicitar una reserva en La Cabaña${stay} para ${people}. ¿Me la podéis confirmar?`);
     const links = {
         whatsapp: `https://wa.me/${request.dataset.whatsapp}?text=${text}`,
         email: `mailto:${request.dataset.email}?subject=${encodeURIComponent('Reserva en La Cabaña')}&body=${text}`,
@@ -353,3 +356,18 @@ calendar.addEventListener('click', (event) => {
 }));
 guests.addEventListener('change', renderSummary);
 renderCalendar();
+
+// Los días ocupados llegan de Booking. Si no se pueden leer, se avisa en vez de darlos por libres.
+const availability = $('[data-availability]');
+const unavailableText = availability.textContent;
+availability.textContent = 'Consultando los días libres…';
+
+fetch('/api/ocupadas')
+    .then((response) => (response.ok ? response.json() : Promise.reject(new Error(response.status))))
+    .then(({ noches }) => {
+        booked = new Set(noches);
+        availability.hidden = true;
+        $('[data-key-note]').hidden = false;
+        renderCalendar();
+    })
+    .catch(() => { availability.textContent = unavailableText; });

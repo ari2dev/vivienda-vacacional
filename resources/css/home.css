@@ -192,6 +192,7 @@ html:not(.js) .more, html:not(.js) .filters { display: none; }
 .request :focus-visible { outline-color: var(--mustard); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .summary { font: 400 1.45rem/1.2 var(--display); min-height: 2.4em; }
+[hidden] { display: none !important; }
 .notice { margin-top: 24px; padding: 18px 22px; border-radius: 14px; background: #fff; font-weight: 600; }
 
 footer { background: var(--plum); color: #fff; padding-block: 54px; }
