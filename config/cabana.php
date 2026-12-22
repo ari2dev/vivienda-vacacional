@@ -13,7 +13,7 @@
 return [
 
     /* Dirección publicada, por ejemplo 'https://la-cabana.netlify.app'. Hace que se vea la foto al compartir el enlace. */
-    'direccion' => 'https://villagalvan.ariadnagalvan463.workers.dev',
+    'direccion' => 'https://villagalvan.telde.workers.dev',
 
     /* WhatsApp con prefijo de país, por ejemplo '+34 600 000 000'. Sin número no se muestra el botón. */
     'contacto' => [
