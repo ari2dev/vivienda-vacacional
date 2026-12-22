@@ -6,38 +6,33 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- Cabecera y portada ---------- */
 
 const top = $('[data-top]');
-const burger = $('[data-burger]');
-const toggleMenu = (open) => {
-    top.classList.toggle('open', open);
-    burger.setAttribute('aria-expanded', open);
-};
+const menu = $('#menu');
+const behavior = reducedMotion ? 'auto' : 'smooth';
 
-burger.addEventListener('click', () => toggleMenu(!top.classList.contains('open')));
-$('#menu').addEventListener('click', () => toggleMenu(false));
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape') toggleMenu(false); });
+// Desplaza una fila horizontal hasta que el elemento activo queda centrado.
+const centerInRow = (row, element) => row.scrollTo({
+    left: element.offsetLeft - (row.clientWidth - element.offsetWidth) / 2,
+    behavior,
+});
+
+const tabs = $$('a', menu);
+const sectionObserver = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    tabs.forEach((tab) => {
+        const active = tab.hash === `#${target.id}`;
+        tab.toggleAttribute('aria-current', active);
+        if (active) centerInRow(menu, tab);
+    });
+}), { rootMargin: '-45% 0px -50%' });
+$$('main > section[id]').forEach((section) => sectionObserver.observe(section));
 
 const windowSection = $('[data-window]');
-const room = $('.room', windowSection);
-const title = $('.window-title', windowSection);
-const ending = $('.window-end', windowSection);
 const outside = $('.outside', windowSection);
 
 const renderWindow = () => {
-    const progress = clamp(scrollY / (windowSection.offsetHeight - innerHeight));
-    const zoom = clamp(progress / 0.72);
-    const fade = clamp((progress - 0.5) / 0.2);
-    const end = clamp((progress - 0.68) / 0.12);
-
-    // Con movimiento reducido no hay zoom, solo un fundido.
-    room.style.transform = reducedMotion ? 'none' : `scale(${1 + 3.4 * zoom ** 2.2})`;
-    room.style.opacity = 1 - fade;
-    room.style.visibility = fade === 1 ? 'hidden' : 'visible';
-    outside.style.transform = reducedMotion ? 'none' : `scale(${1.18 - 0.18 * clamp((progress - 0.45) / 0.55)})`;
-    title.style.opacity = 1 - clamp(progress / 0.22);
-    title.style.transform = reducedMotion ? 'none' : `translateY(${progress * 160}px)`;
-    ending.style.opacity = end;
-    ending.style.visibility = end > 0 ? 'visible' : 'hidden';
-    top.classList.toggle('solid', scrollY > windowSection.offsetHeight - 80);
+    const progress = clamp(scrollY / windowSection.offsetHeight);
+    outside.style.transform = reducedMotion ? 'none' : `translateY(${progress * 18}%)`;
+    top.classList.toggle('solid', scrollY > windowSection.offsetHeight - 130);
 };
 
 let frame = 0;
@@ -67,6 +62,17 @@ const chapters = $$('[data-chapters] button').map((button) => ({ button, start: 
 let pausedByUser = false;
 let pausedByScroll = false;
 let localCopy = null;
+let activeChapter = -1;
+
+const playButton = $('[data-play]');
+const bars = $('[data-bars]');
+bars.append(...chapters.map(() => document.createElement('i')));
+
+// En el móvil el vídeo se maneja como una historia, sin los controles del navegador.
+const mobile = matchMedia('(max-width: 800px)');
+const setControls = () => { video.controls = !mobile.matches; };
+mobile.addEventListener('change', setControls);
+setControls();
 
 const canSeekTo = (time) => Array.from({ length: video.seekable.length })
     .some((_, index) => time >= video.seekable.start(index) && time <= video.seekable.end(index));
@@ -94,23 +100,40 @@ const seek = async (time) => {
 
 const play = () => video.play().catch(() => {});
 
-chapters.forEach(({ button, start }) => button.addEventListener('click', async () => {
+const goToChapter = async (index) => {
     pausedByUser = false;
-    if (innerWidth <= 800) video.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
-    await seek(start);
+    await seek(chapters[(index + chapters.length) % chapters.length].start);
     play();
+};
+
+chapters.forEach(({ button }, index) => button.addEventListener('click', () => goToChapter(index)));
+$$('[data-step]').forEach((button) => button.addEventListener('click', () => {
+    const step = Number(button.dataset.step);
+    goToChapter(activeChapter < 0 ? Math.max(0, step - 1) : activeChapter + step);
 }));
+playButton.addEventListener('click', () => (video.paused ? play() : video.pause()));
 
 video.addEventListener('timeupdate', () => {
+    const previousChapter = activeChapter;
+    activeChapter = chapters.findLastIndex(({ start }) => video.currentTime >= start - 0.05);
+    if (activeChapter !== previousChapter && activeChapter >= 0) {
+        centerInRow($('[data-chapters]'), chapters[activeChapter].button.parentElement);
+    }
+
     chapters.forEach(({ button, start }, index) => {
         const end = chapters[index + 1]?.start ?? video.duration;
         const active = video.currentTime >= start - 0.05 && video.currentTime < end;
         button.toggleAttribute('aria-current', false);
         if (active) button.setAttribute('aria-current', 'true');
-        button.style.setProperty('--fill', active ? clamp((video.currentTime - start) / (end - start)) : 0);
+        const fill = active ? clamp((video.currentTime - start) / (end - start)) : 0;
+        button.style.setProperty('--fill', fill);
+        bars.children[index].style.setProperty('--fill', index < activeChapter ? 1 : fill);
     });
 });
 
+const labelPlay = () => { playButton.textContent = video.paused ? 'Reproducir' : 'Pausar'; };
+video.addEventListener('pause', labelPlay);
+video.addEventListener('play', labelPlay);
 video.addEventListener('pause', () => { if (!pausedByScroll) pausedByUser = true; });
 video.addEventListener('play', () => { pausedByUser = false; });
 video.addEventListener('volumechange', () => {
@@ -268,11 +291,15 @@ const isFree = (from, to) => {
     for (let night = from; night < to; night = nextDay(night)) if (booked.has(night)) return false;
     return true;
 };
-const canStart = (key) => key >= today && !booked.has(key);
-const canEnd = (key) => checkIn.value && !checkOut.value && key > checkIn.value && isFree(checkIn.value, key);
+const minNights = Number(calendar.dataset.minNights);
+const addDays = (key, days) => new Date(toUtc(key).getTime() + days * 864e5).toISOString().slice(0, 10);
+const choosingEnd = () => Boolean(checkIn.value && !checkOut.value);
+const canEnd = (key) => choosingEnd() && key >= addDays(checkIn.value, minNights) && isFree(checkIn.value, key);
+const isTooShort = (key) => choosingEnd() && key > checkIn.value && key < addDays(checkIn.value, minNights);
+const canStart = (key) => key >= today && !isTooShort(key) && isFree(key, addDays(key, minNights));
 
 checkIn.min = today;
-checkOut.min = nextDay(today);
+checkOut.min = addDays(today, minNights);
 
 let shown = new Date(now.getFullYear(), now.getMonth(), 1);
 
@@ -294,6 +321,7 @@ const renderSummary = () => {
     let problem = '';
     if (from && booked.has(from)) problem = 'Ese día de entrada ya está reservado.';
     else if (from && to && to <= from) problem = 'La salida tiene que ser posterior a la entrada.';
+    else if (from && to && nightsBetween(from, to) < minNights) problem = `La estancia mínima es de ${minNights} noches.`;
     else if (from && to && !isFree(from, to)) problem = 'Hay noches ya reservadas entre esas fechas.';
     renderContact(!problem && from && to);
 
@@ -320,7 +348,7 @@ const renderCalendar = () => {
                 checkOut.value && key > checkIn.value && key < checkOut.value && 'between',
             ].filter(Boolean).join(' ');
             const label = format(key, { day: 'numeric', month: 'long' }) + (booked.has(key) ? ', reservado' : '');
-            return `<button type="button" data-key="${key}" class="${classes}" aria-label="${label}" aria-pressed="${/start|end/.test(classes)}" ${canStart(key) || canEnd(key) ? '' : 'disabled'}>${index + 1}</button>`;
+            return `<button type="button" data-key="${key}" class="${classes}" aria-label="${label}" aria-pressed="${/start|end/.test(classes)}" ${canStart(key) || canEnd(key) || (choosingEnd() && key === checkIn.value) ? '' : 'disabled'}>${index + 1}</button>`;
         }).join('');
         const name = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(first);
         return `<div class="month"><h3>${name}</h3><div class="week" aria-hidden="true"><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span></div><div class="days">${blanks}${days}</div></div>`;
@@ -340,7 +368,8 @@ $('[data-next]', calendar).addEventListener('click', () => moveMonth(1));
 calendar.addEventListener('click', (event) => {
     const key = event.target.closest('[data-key]')?.dataset.key;
     if (!key) return;
-    if (canEnd(key)) checkOut.value = key;
+    if (choosingEnd() && key === checkIn.value) checkIn.value = '';
+    else if (canEnd(key)) checkOut.value = key;
     else if (canStart(key)) {
         checkIn.value = key;
         checkOut.value = '';

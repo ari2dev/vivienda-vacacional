@@ -13,7 +13,7 @@
 return [
 
     /* Dirección publicada, por ejemplo 'https://la-cabana.netlify.app'. Hace que se vea la foto al compartir el enlace. */
-    'direccion' => null,
+    'direccion' => 'https://lacabaa.netlify.app',
 
     /* WhatsApp con prefijo de país, por ejemplo '+34 600 000 000'. Sin número no se muestra el botón. */
     'contacto' => [
@@ -22,6 +22,8 @@ return [
     ],
 
     /* Mientras "foto" sea null se muestra un dibujo. Al tener la foto: 'foto' => 'nombre.jpg'. */
+    'noches_minimas' => 2,
+
     'novedades' => [
         ['titulo' => 'Barbacoa', 'texto' => 'Lista para encender las brasas con la costa delante.', 'dibujo' => 'barbacoa', 'foto' => null],
         ['titulo' => 'Nevera', 'texto' => 'Estrenamos nevera en la cocina, para llenarla nada más llegar.', 'dibujo' => 'nevera', 'foto' => null],
@@ -100,6 +102,7 @@ return [
 
     'preguntas' => [
         ['pregunta' => '¿Para cuántas personas es?', 'respuesta' => 'Para dos personas como máximo.'],
+        ['pregunta' => '¿Cuál es la estancia mínima?', 'respuesta' => 'Dos noches.'],
         ['pregunta' => '¿Cómo se realiza el check-in?', 'respuesta' => 'Es flexible, para que llegues con comodidad después de tu vuelo a Gran Canaria.'],
         ['pregunta' => '¿El jacuzzi es privado?', 'respuesta' => 'Sí. Es exterior y de uso exclusivo para quienes se alojan, durante toda la estancia.'],
         ['pregunta' => '¿Hay Wi-Fi y aparcamiento?', 'respuesta' => 'Sí, hay Wi-Fi de fibra y aparcamiento.'],

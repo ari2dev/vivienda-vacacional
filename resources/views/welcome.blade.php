@@ -34,7 +34,6 @@
                 <a href="#entorno">Entorno</a>
             </nav>
             <a class="btn btn-small" href="#reserva">Reservar</a>
-            <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>Menú</button>
         </header>
 
         <main id="contenido">
@@ -42,19 +41,12 @@
             <section class="window" id="inicio" data-window>
                 <div class="window-stage">
                     <div class="outside">
-                        <x-photo file="IMG_3764.jpg" sizes="100vw" alt="Jacuzzi exterior en marcha, con nubes y el mar al fondo" />
-                    </div>
-                    <div class="room">
-                        <x-photo file="IMG_2969.jpg" sizes="(max-width: 700px) 190vw, 150vw" alt="Habitación en penumbra con una ventana abierta al mar" eager />
+                        <x-photo file="IMG_3764.jpg" sizes="(max-width: 800px) 90vh, 100vw" alt="Jacuzzi exterior en marcha, con nubes y el mar al fondo" eager />
                     </div>
                     <div class="shade"></div>
                     <div class="window-title">
                         <h1>La Cabaña</h1>
                         <p>Una escapada para dos con jacuzzi, jardín y ventanas al mar en el Balcón de Telde, Gran Canaria.</p>
-                        <span class="hint">Baja y sal por la ventana</span>
-                    </div>
-                    <div class="window-end">
-                        <p class="big">Al otro lado está esto.</p>
                         <div class="row">
                             <a class="btn" href="#reserva">Ver fechas libres</a>
                             <a class="btn btn-ghost" href="#recorrido">Ver el vídeo</a>
@@ -101,7 +93,13 @@
                             poster="{{ asset('images/web/recorrido-poster.webp') }}"
                             src="{{ asset('images/web/recorrido.mp4') }}"
                             aria-label="Recorrido en vídeo por La Cabaña"></video>
-                        <button class="sound" type="button" data-sound aria-pressed="false">Activar sonido</button>
+                        <div class="bars" data-bars aria-hidden="true"></div>
+                        <button class="step step-prev" type="button" data-step="-1" aria-label="Estancia anterior"></button>
+                        <button class="step step-next" type="button" data-step="1" aria-label="Estancia siguiente"></button>
+                        <div class="screen-controls">
+                            <button class="play" type="button" data-play>Reproducir</button>
+                            <button class="sound" type="button" data-sound aria-pressed="false">Activar sonido</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -201,12 +199,13 @@
                     <h2>Elige tus noches</h2>
                     <p class="notice" role="status" data-availability>Ahora mismo no podemos mostrar los días ocupados. Escríbenos y te decimos si tus fechas están libres.</p>
                     <div class="booking-grid">
-                        <div class="calendar" data-calendar>
+                        <div class="calendar" data-calendar data-min-nights="{{ config('cabana.noches_minimas') }}">
                             <div class="cal-nav">
                                 <button type="button" data-prev aria-label="Mes anterior">←</button>
                                 <button type="button" data-next aria-label="Mes siguiente">→</button>
                             </div>
                             <div class="months" data-months></div>
+                            <p class="cal-key">Estancia mínima: {{ config('cabana.noches_minimas') }} noches.</p>
                             <p class="cal-key" data-key-note hidden>Tachado: ya reservado</p>
                         </div>
                         <div class="request" data-request data-email="{{ $email }}" data-whatsapp="{{ $whatsapp }}">
